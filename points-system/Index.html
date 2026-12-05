@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<style>
+  :root {
+    --bg: #fffaf2; --card: #ffffff; --ink: #2b2a28; --muted: #8a847a; --line: #efe6d8;
+    --brand: #f08a24; --brand-soft: #fff0de; --plus: #2e9e5b; --plus-soft: #e6f6ec;
+    --minus: #d9534f; --minus-soft: #fdeceb; --gift: #7b5cd6; --gift-soft: #efeafd;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+    font-family: -apple-system, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif; font-size: 16px; }
+  button { font: inherit; cursor: pointer; border: 0; border-radius: 12px; }
+  input, select { font: inherit; padding: 12px 14px; border: 1.5px solid var(--line); border-radius: 12px;
+    width: 100%; background: #fff; color: var(--ink); }
+  input:focus { outline: none; border-color: var(--brand); }
+  .hidden { display: none !important; }
+  header { position: sticky; top: 0; z-index: 10; background: var(--brand); color: #fff;
+    padding: 12px 16px; display: flex; align-items: center; gap: 10px; }
+  header h1 { font-size: 19px; margin: 0; flex: 1; letter-spacing: .5px; }
+  header .who { font-size: 14px; opacity: .9; }
+  header button { background: rgba(255,255,255,.22); color: #fff; padding: 7px 12px; font-size: 14px; }
+  main { max-width: 1100px; margin: 0 auto; padding: 16px; }
+  .card { background: var(--card); border-radius: 18px; padding: 20px; box-shadow: 0 2px 10px rgba(120,90,40,.07); }
+  .btn { background: var(--brand); color: #fff; padding: 13px 18px; font-weight: 600; }
+  .btn.ghost { background: var(--brand-soft); color: var(--brand); }
+  .btn.gray { background: #f1ede6; color: var(--ink); }
+  .btn:disabled { opacity: .45; cursor: default; }
+  .muted { color: var(--muted); font-size: 14px; }
+  .center { text-align: center; }
+  .login { max-width: 380px; margin: 40px auto; }
+  .login h2 { margin: 0 0 6px; }
+  .login label { display: block; margin: 14px 0 6px; font-size: 14px; color: var(--muted); }
+  .err { color: var(--minus); font-size: 14px; min-height: 20px; margin-top: 8px; }
+
+  /* 家長頁 */
+  .hero { text-align: center; padding: 26px 20px; }
+  .hero .name { font-size: 20px; font-weight: 700; }
+  .hero .big { font-size: 64px; font-weight: 800; color: var(--brand); line-height: 1.1; margin: 8px 0 2px; }
+  .progress { height: 16px; background: #f3ece1; border-radius: 99px; overflow: hidden; margin: 16px 0 8px; }
+  .progress > div { height: 100%; background: linear-gradient(90deg, #ffb347, var(--brand)); border-radius: 99px; transition: width .6s; }
+  .stats { display: flex; gap: 10px; margin-top: 14px; }
+  .stats div { flex: 1; background: var(--bg); border-radius: 12px; padding: 10px; }
+  .stats b { display: block; font-size: 20px; }
+  h3 { margin: 22px 4px 10px; font-size: 17px; }
+  .rec { display: flex; align-items: center; gap: 10px; padding: 12px 4px; border-bottom: 1px solid var(--line); }
+  .rec:last-child { border-bottom: 0; }
+  .rec .what { flex: 1; min-width: 0; }
+  .rec .what small { display: block; color: var(--muted); font-size: 12.5px; margin-top: 2px; }
+  .pts { font-weight: 700; font-size: 17px; white-space: nowrap; }
+  .pts.plus { color: var(--plus); } .pts.minus { color: var(--minus); } .pts.gift { color: var(--gift); }
+  .rec.struck .what, .rec.struck .pts { text-decoration: line-through; opacity: .5; }
+  .lb { display: flex; align-items: center; gap: 12px; padding: 10px 4px; }
+  .lb .rank { width: 30px; height: 30px; border-radius: 50%; background: var(--brand-soft); color: var(--brand);
+    display: grid; place-items: center; font-weight: 700; }
+  .lb:nth-child(1) .rank { background: #ffd54f; color: #7a5a00; }
+  .lb .n { flex: 1; }
+
+  /* 老師頁 */
+  .toolbar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 12px; }
+  .tabs { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 12px; }
+  .tab { background: #fff; color: var(--ink); padding: 10px 16px; white-space: nowrap; border: 1.5px solid var(--line); }
+  .tab.on { background: var(--brand); color: #fff; border-color: var(--brand); }
+  .search { flex: 1; min-width: 160px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; padding-bottom: 260px; }
+  .stu { position: relative; background: #fff; border: 2px solid var(--line); border-radius: 16px; padding: 14px 12px 12px;
+    text-align: left; color: var(--ink); min-height: 92px; transition: transform .08s; }
+  .stu:active { transform: scale(.97); }
+  .stu.sel { border-color: var(--brand); background: var(--brand-soft); }
+  .stu.sel::after { content: "✓"; position: absolute; top: 8px; right: 10px; width: 24px; height: 24px; border-radius: 50%;
+    background: var(--brand); color: #fff; display: grid; place-items: center; font-size: 14px; font-weight: 700; }
+  .stu .nm { font-weight: 700; font-size: 18px; }
+  .stu .cl { font-size: 12.5px; color: var(--muted); }
+  .stu .bal { font-size: 22px; font-weight: 800; color: var(--brand); margin-top: 6px; }
+  .stu .bal small { font-size: 12px; font-weight: 400; color: var(--muted); }
+  .stu .info { position: absolute; right: 8px; bottom: 8px; background: #f5f0e8; color: var(--muted);
+    font-size: 13px; padding: 5px 9px; border-radius: 9px; }
+  .stu.flash { animation: flash .9s; }
+  @keyframes flash { 0% { background: #d9f5e3; } 100% { background: #fff; } }
+
+  .actionbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; background: #fff;
+    box-shadow: 0 -4px 20px rgba(0,0,0,.1); border-radius: 20px 20px 0 0; padding: 14px 16px 18px;
+    max-height: 52vh; overflow-y: auto; }
+  .actionbar .top { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .actionbar .top b { flex: 1; font-size: 17px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+  .chip { padding: 11px 14px; font-weight: 600; font-size: 15px; }
+  .chip.plus { background: var(--plus-soft); color: var(--plus); }
+  .chip.minus { background: var(--minus-soft); color: var(--minus); }
+  .chip.gift { background: var(--gift-soft); color: var(--gift); }
+  .chip.other { background: #f1ede6; color: var(--ink); }
+  .label { font-size: 13px; color: var(--muted); margin: 4px 2px 6px; }
+
+  .modal-bg { position: fixed; inset: 0; z-index: 50; background: rgba(40,30,20,.45); display: flex;
+    align-items: center; justify-content: center; padding: 16px; }
+  .modal { background: #fff; border-radius: 20px; width: 100%; max-width: 520px; max-height: 88vh; overflow-y: auto; padding: 22px; }
+  .modal h2 { margin: 0 0 8px; font-size: 20px; }
+  .modal .row { display: flex; gap: 10px; margin-top: 16px; }
+  .modal .row .btn { flex: 1; }
+  .modal label { display: block; margin: 12px 0 6px; font-size: 14px; color: var(--muted); }
+  .seg { display: flex; gap: 8px; }
+  .seg button { flex: 1; padding: 11px; background: #f1ede6; color: var(--ink); font-weight: 600; }
+  .seg button.on.plus { background: var(--plus); color: #fff; }
+  .seg button.on.minus { background: var(--minus); color: #fff; }
+  .mini { padding: 6px 10px; font-size: 13px; background: #f1ede6; color: var(--ink); border-radius: 9px; }
+
+  #toastRoot { position: fixed; left: 50%; top: 18px; transform: translateX(-50%); z-index: 99;
+    display: flex; flex-direction: column; gap: 8px; align-items: center; pointer-events: none; }
+  .toast { background: #2b2a28; color: #fff;
+    padding: 12px 20px; border-radius: 14px; font-weight: 600; box-shadow: 0 6px 20px rgba(0,0,0,.2); max-width: 90vw; }
+  .toast.bad { background: var(--minus); }
+  .loading { position: fixed; inset: 0; z-index: 98; background: rgba(255,250,242,.6); display: grid; place-items: center; }
+  .spinner { width: 42px; height: 42px; border: 4px solid var(--brand-soft); border-top-color: var(--brand); border-radius: 50%;
+    animation: spin .8s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+
+<header>
+  <h1 id="appTitle"><?= appName ?></h1>
+  <span class="who hidden" id="who"></span>
+  <button class="hidden" id="btnRecent">最近操作</button>
+  <button class="hidden" id="btnRefresh">重新整理</button>
+  <button class="hidden" id="btnLogout">登出</button>
+</header>
+
+<main>
+  <!-- ========== 家長查詢 ========== -->
+  <section id="parentLogin" class="hidden">
+    <div class="card login">
+      <h2>查詢點數</h2>
+      <div class="muted">請輸入查詢卡上的學號與查詢碼</div>
+      <label>學號</label>
+      <input id="pSid" placeholder="例如 S0001" autocapitalize="characters" autocomplete="off">
+      <label>查詢碼</label>
+      <input id="pCode" placeholder="6 位數字" inputmode="numeric" autocomplete="off">
+      <label style="display:flex;align-items:center;gap:8px;color:var(--ink)">
+        <input type="checkbox" id="pRemember" style="width:auto"> 記住這台裝置
+      </label>
+      <div class="err" id="pErr"></div>
+      <button class="btn" style="width:100%;margin-top:6px" id="pGo">查詢</button>
+    </div>
+  </section>
+
+  <section id="parentView" class="hidden" style="max-width:560px;margin:0 auto">
+    <div class="card hero">
+      <div class="name" id="pvName"></div>
+      <div class="muted" id="pvClass"></div>
+      <div class="big" id="pvBal">0</div>
+      <div class="muted">目前點數</div>
+      <div class="progress"><div id="pvBar" style="width:0"></div></div>
+      <div id="pvGoal" style="font-weight:600"></div>
+      <div class="stats">
+        <div><span class="muted">累計獲得</span><b id="pvEarned">0</b></div>
+        <div><span class="muted">已兌換</span><b id="pvRedeemed">0</b></div>
+      </div>
+    </div>
+    <div id="pvLbWrap">
+      <h3 id="pvLbTitle">🏆 班級本月加點排行</h3>
+      <div class="card" id="pvLb"></div>
+    </div>
+    <h3>最近紀錄</h3>
+    <div class="card" id="pvRecords"></div>
+    <div class="center" style="margin:22px 0">
+      <button class="btn gray" id="pSwitch">查詢其他學生</button>
+    </div>
+  </section>
+
+  <!-- ========== 老師／櫃檯 ========== -->
+  <section id="staffLogin" class="hidden">
+    <div class="card login">
+      <h2>老師／櫃檯登入</h2>
+      <div class="muted">請輸入你的 PIN 碼</div>
+      <label>PIN 碼</label>
+      <input id="sPin" type="password" inputmode="numeric" autocomplete="off" placeholder="••••••">
+      <div class="err" id="sErr"></div>
+      <button class="btn" style="width:100%;margin-top:6px" id="sGo">登入</button>
+    </div>
+  </section>
+
+  <section id="staffView" class="hidden">
+    <div class="tabs" id="tabs"></div>
+    <div class="toolbar">
+      <input class="search" id="search" placeholder="🔍 搜尋姓名或學號">
+      <button class="btn ghost" id="btnAll">全選本班</button>
+      <button class="btn gray" id="btnNone">取消選取</button>
+    </div>
+    <div class="grid" id="grid"></div>
+  </section>
+</main>
+
+<div class="actionbar hidden" id="actionbar">
+  <div class="top">
+    <b id="selCount"></b>
+    <button class="btn gray" style="padding:8px 14px" id="btnClear">取消</button>
+  </div>
+  <div class="label">加點</div>
+  <div class="chips" id="chipsPlus"></div>
+  <div class="label">扣點</div>
+  <div class="chips" id="chipsMinus"></div>
+  <div class="chips"><button class="chip other" id="btnCustom">✏️ 自訂點數</button></div>
+</div>
+
+<div id="modalRoot"></div>
+<div id="toastRoot"></div>
+<div class="loading hidden" id="loading"><div class="spinner"></div></div>
+
+<script>
+var STAFF_MODE = <?= staffMode ?>;
+
+// ───── 共用工具 ─────
+function $(id) { return document.getElementById(id); }
+function esc(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+  });
+}
+function show(id, on) { $(id).classList.toggle('hidden', !on); }
+function run(fn) {
+  var args = Array.prototype.slice.call(arguments, 1);
+  return new Promise(function (resolve, reject) {
+    var r = google.script.run.withSuccessHandler(resolve).withFailureHandler(function (e) {
+      reject(new Error((e && e.message ? e.message : String(e)).replace(/^Error:\s*/, '')));
+    });
+    r[fn].apply(r, args);
+  });
+}
+var loadingCount = 0;
+function busy(on) { loadingCount += on ? 1 : -1; show('loading', loadingCount > 0); }
+function toast(msg, bad) {
+  var d = document.createElement('div');
+  d.className = 'toast' + (bad ? ' bad' : '');
+  d.textContent = msg;
+  $('toastRoot').appendChild(d);
+  setTimeout(function () { d.remove(); }, bad ? 3800 : 2200);
+}
+function fmtPts(p) { return (p > 0 ? '+' : '') + p; }
+function ptsClass(r) { return r.type === '兌換' ? 'gift' : (r.points >= 0 ? 'plus' : 'minus'); }
+
+function modal(html) {
+  var bg = document.createElement('div');
+  bg.className = 'modal-bg';
+  bg.innerHTML = '<div class="modal">' + html + '</div>';
+  bg.addEventListener('click', function (e) { if (e.target === bg) bg.remove(); });
+  $('modalRoot').appendChild(bg);
+  return bg;
+}
+function confirmBox(title, body, opts) {
+  opts = opts || {};
+  return new Promise(function (resolve) {
+    var m = modal('<h2>' + esc(title) + '</h2><div>' + body + '</div>' +
+      (opts.note ? '<label>' + esc(opts.noteLabel || '備註（可不填）') + '</label><input id="cfNote">' : '') +
+      '<div class="err" id="cfErr"></div>' +
+      '<div class="row"><button class="btn gray" id="cfNo">取消</button>' +
+      '<button class="btn" id="cfYes" style="' + (opts.danger ? 'background:var(--minus)' : '') + '">' + esc(opts.ok || '確定') + '</button></div>');
+    m.querySelector('#cfNo').onclick = function () { m.remove(); resolve(null); };
+    m.querySelector('#cfYes').onclick = function () {
+      var note = opts.note ? m.querySelector('#cfNote').value.trim() : '';
+      if (opts.noteRequired && !note) { m.querySelector('#cfErr').textContent = '請填寫' + (opts.noteLabel || '原因'); return; }
+      m.remove(); resolve({ note: note });
+    };
+  });
+}
+
+// ═══════════════ 家長查詢 ═══════════════
+function initParent() {
+  var saved = null;
+  try { saved = JSON.parse(localStorage.getItem('pointsParent') || 'null'); } catch (e) {}
+  if (saved) { $('pSid').value = saved.sid; $('pCode').value = saved.code; $('pRemember').checked = true; parentQuery(); }
+  else show('parentLogin', true);
+  $('pGo').onclick = parentQuery;
+  $('pCode').addEventListener('keydown', function (e) { if (e.key === 'Enter') parentQuery(); });
+  $('pSwitch').onclick = function () {
+    localStorage.removeItem('pointsParent');
+    $('pSid').value = ''; $('pCode').value = ''; $('pRemember').checked = false;
+    show('parentView', false); show('parentLogin', true);
+  };
+}
+
+function parentQuery() {
+  var sid = $('pSid').value.trim(), code = $('pCode').value.trim();
+  $('pErr').textContent = '';
+  if (!sid || !code) { $('pErr').textContent = '請輸入學號和查詢碼'; show('parentLogin', true); return; }
+  busy(true);
+  run('parentLookup', sid, code).then(function (d) {
+    busy(false);
+    if ($('pRemember').checked) localStorage.setItem('pointsParent', JSON.stringify({ sid: sid, code: code }));
+    renderParent(d);
+  }).catch(function (e) {
+    busy(false);
+    localStorage.removeItem('pointsParent');
+    show('parentView', false); show('parentLogin', true);
+    $('pErr').textContent = e.message;
+  });
+}
+
+function renderParent(d) {
+  show('parentLogin', false); show('parentView', true);
+  $('pvName').textContent = d.name + (d.nick ? '（' + d.nick + '）' : '');
+  $('pvClass').textContent = d.cls;
+  $('pvBal').textContent = d.balance;
+  var pct = Math.max(0, Math.min(100, d.balance / d.goal * 100));
+  setTimeout(function () { $('pvBar').style.width = pct + '%'; }, 50);
+  $('pvGoal').textContent = d.balance >= d.goal
+    ? '🎉 已經可以換「' + d.goalName + '」了！到櫃檯兌換吧'
+    : '🥤 再 ' + (d.goal - d.balance) + ' 點就可以換「' + d.goalName + '」';
+  $('pvEarned').textContent = d.earned;
+  $('pvRedeemed').textContent = d.redeemed;
+
+  if (d.leaderboard) {
+    show('pvLbWrap', true);
+    $('pvLbTitle').textContent = '🏆 ' + d.cls + ' ' + d.leaderboard.month + '加點排行';
+    $('pvLb').innerHTML = d.leaderboard.list.length
+      ? d.leaderboard.list.map(function (x, i) {
+          return '<div class="lb"><div class="rank">' + (i + 1) + '</div><div class="n">' + esc(x.display) +
+            '</div><div class="pts plus">' + x.points + ' 點</div></div>';
+        }).join('')
+      : '<div class="muted center">這個月還沒有紀錄，加油！</div>';
+  } else show('pvLbWrap', false);
+
+  $('pvRecords').innerHTML = d.records.length
+    ? d.records.map(function (r) {
+        return '<div class="rec"><div class="what">' + esc(r.item) + '<small>' + esc(r.time) + '</small></div>' +
+          '<div class="pts ' + ptsClass(r) + '">' + fmtPts(r.points) + '</div></div>';
+      }).join('')
+    : '<div class="muted center">目前還沒有紀錄</div>';
+}
+
+// ═══════════════ 老師／櫃檯 ═══════════════
+var S = { token: null, user: null, items: [], students: [], classes: [], cls: null, sel: {}, limit: 200 };
+
+function initStaff() {
+  S.token = sessionStorage.getItem('pointsToken');
+  $('sGo').onclick = staffLogin;
+  $('sPin').addEventListener('keydown', function (e) { if (e.key === 'Enter') staffLogin(); });
+  $('btnLogout').onclick = function () {
+    run('staffLogout', S.token).catch(function () {});
+    sessionStorage.removeItem('pointsToken');
+    location.reload();
+  };
+  $('btnRefresh').onclick = function () { loadStaff(true); };
+  $('btnRecent').onclick = showRecent;
+  $('search').addEventListener('input', renderGrid);
+  $('btnAll').onclick = function () { visibleStudents().forEach(function (s) { S.sel[s.sid] = true; }); renderGrid(); };
+  $('btnNone').onclick = $('btnClear').onclick = function () { S.sel = {}; renderGrid(); };
+  $('btnCustom').onclick = customPoints;
+  if (S.token) loadStaff(); else show('staffLogin', true);
+}
+
+function staffLogin() {
+  var pin = $('sPin').value.trim();
+  $('sErr').textContent = '';
+  if (!pin) return;
+  busy(true);
+  run('staffLogin', pin).then(function (r) {
+    busy(false);
+    S.token = r.token;
+    sessionStorage.setItem('pointsToken', r.token);
+    $('sPin').value = '';
+    loadStaff();
+  }).catch(function (e) { busy(false); $('sErr').textContent = e.message; });
+}
+
+function handleAuthError(e) {
+  if (/登入已過期/.test(e.message)) {
+    sessionStorage.removeItem('pointsToken');
+    show('staffView', false); show('actionbar', false); show('staffLogin', true);
+    ['who', 'btnRecent', 'btnRefresh', 'btnLogout'].forEach(function (id) { show(id, false); });
+    $('sErr').textContent = e.message;
+    document.querySelectorAll('.modal-bg').forEach(function (m) { m.remove(); });
+    return true;
+  }
+  return false;
+}
+
+function loadStaff(isRefresh) {
+  busy(true);
+  run('staffBootstrap', S.token).then(function (d) {
+    busy(false);
+    S.user = d.user; S.items = d.items; S.students = d.students; S.classes = d.classes; S.limit = d.customLimit;
+    if (!S.cls || (S.cls !== '全部' && S.classes.indexOf(S.cls) < 0)) S.cls = S.classes[0] || '全部';
+    show('staffLogin', false); show('staffView', true);
+    ['who', 'btnRecent', 'btnRefresh', 'btnLogout'].forEach(function (id) { show(id, true); });
+    $('who').textContent = d.user.name + '（' + d.user.role + '）';
+    renderChips(); renderTabs(); renderGrid();
+    if (isRefresh) toast('已更新');
+  }).catch(function (e) {
+    busy(false);
+    if (!handleAuthError(e)) { show('staffLogin', true); $('sErr').textContent = e.message; }
+  });
+}
+
+function renderTabs() {
+  var list = S.classes.concat(['全部']);
+  $('tabs').innerHTML = list.map(function (c) {
+    var n = c === '全部' ? S.students.length : S.students.filter(function (s) { return s.cls === c; }).length;
+    return '<button class="tab' + (c === S.cls ? ' on' : '') + '" data-c="' + esc(c) + '">' + esc(c) + '（' + n + '）</button>';
+  }).join('');
+  $('tabs').querySelectorAll('.tab').forEach(function (b) {
+    b.onclick = function () { S.cls = b.getAttribute('data-c'); renderTabs(); renderGrid(); };
+  });
+}
+
+function visibleStudents() {
+  var q = $('search').value.trim().toLowerCase();
+  return S.students.filter(function (s) {
+    if (q) return (s.name + s.nick + s.sid).toLowerCase().indexOf(q) >= 0;
+    return S.cls === '全部' || s.cls === S.cls;
+  });
+}
+
+function renderGrid() {
+  var list = visibleStudents();
+  $('grid').innerHTML = list.length ? list.map(function (s) {
+    return '<button class="stu' + (S.sel[s.sid] ? ' sel' : '') + '" data-sid="' + esc(s.sid) + '">' +
+      '<div class="nm">' + esc(s.name) + '</div><div class="cl">' + esc(s.cls) + ' · ' + esc(s.sid) + '</div>' +
+      '<div class="bal">' + s.balance + ' <small>點</small></div>' +
+      '<span class="info" data-info="' + esc(s.sid) + '">明細</span></button>';
+  }).join('') : '<div class="muted">沒有學生。請到試算表的「學生」分頁新增，再執行「補齊學號與查詢碼」。</div>';
+  $('grid').querySelectorAll('.stu').forEach(function (b) {
+    b.onclick = function (e) {
+      var sid = b.getAttribute('data-sid');
+      if (e.target.getAttribute('data-info')) { showDetail(sid); return; }
+      if (S.sel[sid]) delete S.sel[sid]; else S.sel[sid] = true;
+      b.classList.toggle('sel');
+      updateActionbar();
+    };
+  });
+  updateActionbar();
+}
+
+function selectedIds() { return Object.keys(S.sel); }
+function studentBySid(sid) { return S.students.filter(function (s) { return s.sid === sid; })[0]; }
+
+function updateActionbar() {
+  var ids = selectedIds();
+  show('actionbar', ids.length > 0);
+  if (!ids.length) return;
+  var names = ids.slice(0, 4).map(function (id) { var s = studentBySid(id); return s ? s.name : id; }).join('、');
+  $('selCount').textContent = '已選 ' + ids.length + ' 人：' + names + (ids.length > 4 ? '…' : '');
+}
+
+function renderChips() {
+  function chips(type, cls) {
+    return S.items.filter(function (i) { return i.type === type; }).map(function (i) {
+      return '<button class="chip ' + cls + '" data-type="' + type + '" data-item="' + esc(i.name) + '">' +
+        esc(i.name) + ' ' + (type === '加點' ? '+' : '−') + i.points + '</button>';
+    }).join('');
+  }
+  $('chipsPlus').innerHTML = chips('加點', 'plus');
+  $('chipsMinus').innerHTML = chips('扣點', 'minus');
+  document.querySelectorAll('#actionbar .chip[data-item]').forEach(function (b) {
+    b.onclick = function () { applyItem(b.getAttribute('data-type'), b.getAttribute('data-item')); };
+  });
+}
+
+function applyItem(type, item, custom) {
+  var ids = selectedIds();
+  if (!ids.length) return;
+  var it = custom ? { points: custom.points, name: '自訂：' + custom.reason } :
+    S.items.filter(function (i) { return i.type === type && i.name === item; })[0];
+  var signed = (type === '加點' ? 1 : -1) * it.points;
+  var names = ids.map(function (id) { var s = studentBySid(id); return s ? s.name : id; });
+  var body = '<div style="font-size:26px;font-weight:800;color:' + (signed > 0 ? 'var(--plus)' : 'var(--minus)') + '">' +
+    esc(it.name) + ' ' + fmtPts(signed) + '</div><div class="muted" style="margin-top:8px">' +
+    ids.length + ' 位：' + esc(names.join('、')) + '</div>';
+  confirmBox(type === '加點' ? '確認加點' : '確認扣點', body, { note: !custom, ok: type, danger: type === '扣點' })
+    .then(function (r) {
+      if (!r) return;
+      busy(true);
+      return run('applyPoints', S.token, { sids: ids, type: type, item: item, custom: custom || null, note: r.note })
+        .then(function (res) {
+          busy(false);
+          updateBalances(res.balances, true);
+          S.sel = {};
+          renderGrid();
+          ids.forEach(function (id) {
+            var el = document.querySelector('.stu[data-sid="' + id + '"]');
+            if (el) el.classList.add('flash');
+          });
+          toast('✅ ' + res.count + ' 位學生 ' + res.item + ' ' + fmtPts(res.points));
+        });
+    }).catch(function (e) { busy(false); if (!handleAuthError(e)) toast(e.message, true); });
+}
+
+function customPoints() {
+  var type = '加點';
+  var m = modal('<h2>自訂點數</h2><div class="muted">已選 ' + selectedIds().length + ' 人' +
+    (S.user.role !== '管理者' ? '，單次上限 ' + S.limit + ' 點' : '') + '</div>' +
+    '<label>類型</label><div class="seg"><button class="on plus" data-t="加點">加點</button><button data-t="扣點">扣點</button></div>' +
+    '<label>點數</label><input id="cuPts" type="number" inputmode="numeric" min="1" placeholder="例如 30">' +
+    '<label>原因（必填，家長看得到）</label><input id="cuReason" placeholder="例如 協助同學訂正">' +
+    '<div class="err" id="cuErr"></div>' +
+    '<div class="row"><button class="btn gray" id="cuNo">取消</button><button class="btn" id="cuYes">下一步</button></div>');
+  m.querySelectorAll('.seg button').forEach(function (b) {
+    b.onclick = function () {
+      type = b.getAttribute('data-t');
+      m.querySelectorAll('.seg button').forEach(function (x) { x.className = ''; });
+      b.className = 'on ' + (type === '加點' ? 'plus' : 'minus');
+    };
+  });
+  m.querySelector('#cuNo').onclick = function () { m.remove(); };
+  m.querySelector('#cuYes').onclick = function () {
+    var p = Math.round(Number(m.querySelector('#cuPts').value));
+    var reason = m.querySelector('#cuReason').value.trim();
+    var err = m.querySelector('#cuErr');
+    if (!(p > 0)) { err.textContent = '請輸入大於 0 的點數'; return; }
+    if (S.user.role !== '管理者' && p > S.limit) { err.textContent = '單次最多 ' + S.limit + ' 點'; return; }
+    if (!reason) { err.textContent = '請填寫原因'; return; }
+    m.remove();
+    applyItem(type, null, { points: p, reason: reason });
+  };
+}
+
+function updateBalances(map, render) {
+  Object.keys(map || {}).forEach(function (sid) {
+    var s = studentBySid(sid);
+    if (s) s.balance = map[sid];
+  });
+  if (render) renderGrid();
+}
+
+function recordHtml(r, opts) {
+  opts = opts || {};
+  var canFix = !r.isCorrection && !r.corrected && String(r.item).indexOf('期初結轉') !== 0 &&
+    (S.user.role === '管理者' || r.op === S.user.name);
+  return '<div class="rec' + (r.corrected ? ' struck' : '') + '"><div class="what">' +
+    (opts.showName ? '<b>' + esc(r.name) + '</b> ' : '') + esc(r.item) +
+    '<small>' + esc(r.time) + ' · ' + esc(r.op) + (r.note ? ' · ' + esc(r.note) : '') + (r.corrected ? ' · 已更正' : '') + '</small></div>' +
+    '<div class="pts ' + ptsClass(r) + '">' + fmtPts(r.points) + '</div>' +
+    (canFix ? '<button class="mini" data-fix="' + esc(r.id) + '">更正</button>' : '') + '</div>';
+}
+
+function bindFix(container, after) {
+  container.querySelectorAll('[data-fix]').forEach(function (b) {
+    b.onclick = function () {
+      var id = b.getAttribute('data-fix');
+      confirmBox('更正這筆紀錄？', '<div class="muted">系統會新增一筆反向紀錄把點數沖銷，原紀錄會保留並標示「已更正」。</div>',
+        { note: true, noteRequired: true, noteLabel: '更正原因', ok: '更正', danger: true })
+        .then(function (r) {
+          if (!r) return;
+          busy(true);
+          return run('correctEntry', S.token, id, r.note).then(function (res) {
+            busy(false);
+            updateBalances(res.balances, true);
+            toast('已更正');
+            after(res);
+          });
+        }).catch(function (e) { busy(false); if (!handleAuthError(e)) toast(e.message, true); });
+    };
+  });
+}
+
+function showDetail(sid) {
+  busy(true);
+  run('getStudentDetail', S.token, sid).then(function (d) {
+    busy(false);
+    updateBalances((function () { var o = {}; o[sid] = d.balance; return o; })(), true);
+    var m = modal(
+      '<div style="display:flex;align-items:start;gap:10px"><div style="flex:1"><h2>' + esc(d.name) +
+      (d.nick ? '（' + esc(d.nick) + '）' : '') + '</h2><div class="muted">' + esc(d.cls) + ' · ' + esc(d.sid) + '</div></div>' +
+      '<button class="btn gray" style="padding:8px 14px" data-close>關閉</button></div>' +
+      '<div style="font-size:44px;font-weight:800;color:var(--brand);margin:12px 0 0">' + d.balance + ' <span style="font-size:16px">點</span></div>' +
+      '<div class="muted">累計加點 ' + d.earned + ' · 扣點 ' + d.deducted + ' · 兌換 ' + d.redeemed + '</div>' +
+      '<div class="label" style="margin-top:16px">兌換獎品</div><div class="chips">' +
+      d.rewards.map(function (i) {
+        return '<button class="chip gift" data-redeem="' + esc(i.name) + '"' + (d.balance < i.points ? ' disabled style="opacity:.4"' : '') + '>🎁 ' +
+          esc(i.name) + '（' + i.points + '）</button>';
+      }).join('') + '</div>' +
+      '<div class="label" style="margin-top:12px">紀錄（最近 60 筆）</div>' +
+      (d.records.length ? d.records.map(function (r) { return recordHtml(r); }).join('') : '<div class="muted">還沒有紀錄</div>'));
+    m.querySelector('[data-close]').onclick = function () { m.remove(); };
+    m.querySelectorAll('[data-redeem]').forEach(function (b) {
+      b.onclick = function () {
+        if (b.disabled) return;
+        var name = b.getAttribute('data-redeem');
+        var it = d.rewards.filter(function (x) { return x.name === name; })[0];
+        confirmBox('確認兌換', '<div style="font-size:22px;font-weight:800;color:var(--gift)">' + esc(d.name) + ' 兌換「' + esc(name) +
+          '」</div><div class="muted" style="margin-top:6px">扣除 ' + it.points + ' 點，兌換後剩 ' + (d.balance - it.points) + ' 點</div>', { ok: '兌換' })
+          .then(function (r) {
+            if (!r) return;
+            busy(true);
+            return run('redeemItem', S.token, sid, name).then(function (res) {
+              busy(false);
+              updateBalances(res.balances, true);
+              toast('🎁 已兌換「' + res.item + '」');
+              m.remove(); showDetail(sid);
+            });
+          }).catch(function (e) { busy(false); if (!handleAuthError(e)) toast(e.message, true); });
+      };
+    });
+    bindFix(m, function () { m.remove(); showDetail(sid); });
+  }).catch(function (e) { busy(false); if (!handleAuthError(e)) toast(e.message, true); });
+}
+
+function showRecent() {
+  busy(true);
+  run('getMyRecent', S.token).then(function (list) {
+    busy(false);
+    var m = modal('<div style="display:flex;align-items:center"><h2 style="flex:1">我最近的操作</h2>' +
+      '<button class="btn gray" style="padding:8px 14px" data-close>關閉</button></div>' +
+      '<div class="muted">按錯了可以在這裡直接更正</div>' +
+      (list.length ? list.map(function (r) { return recordHtml(r, { showName: true }); }).join('') : '<div class="muted" style="margin-top:12px">還沒有操作紀錄</div>'));
+    m.querySelector('[data-close]').onclick = function () { m.remove(); };
+    bindFix(m, function () { m.remove(); showRecent(); });
+  }).catch(function (e) { busy(false); if (!handleAuthError(e)) toast(e.message, true); });
+}
+
+// ───── 啟動 ─────
+if (STAFF_MODE) initStaff(); else initParent();
+</script>
+</body>
+</html>
