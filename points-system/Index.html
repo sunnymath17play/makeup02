@@ -331,7 +331,7 @@ function renderParent(d) {
 }
 
 // ═══════════════ 老師／櫃檯 ═══════════════
-var S = { token: null, user: null, items: [], students: [], classes: [], cls: null, sel: {}, limit: 200 };
+var S = { token: null, user: null, items: [], students: [], classes: [], cls: null, sel: {}, limit: 20 };
 
 function initStaff() {
   S.token = sessionStorage.getItem('pointsToken');
@@ -492,7 +492,7 @@ function customPoints() {
   var m = modal('<h2>自訂點數</h2><div class="muted">已選 ' + selectedIds().length + ' 人' +
     (S.user.role !== '管理者' ? '，單次上限 ' + S.limit + ' 點' : '') + '</div>' +
     '<label>類型</label><div class="seg"><button class="on plus" data-t="加點">加點</button><button data-t="扣點">扣點</button></div>' +
-    '<label>點數</label><input id="cuPts" type="number" inputmode="numeric" min="1" placeholder="例如 30">' +
+    '<label>點數</label><input id="cuPts" type="number" inputmode="numeric" min="1" placeholder="例如 3">' +
     '<label>原因（必填，家長看得到）</label><input id="cuReason" placeholder="例如 協助同學訂正">' +
     '<div class="err" id="cuErr"></div>' +
     '<div class="row"><button class="btn gray" id="cuNo">取消</button><button class="btn" id="cuYes">下一步</button></div>');
